@@ -335,7 +335,9 @@ function initAutocomplete() {
             region,
             postal,
             country,
-            formatted: place.formatted_address
+            formatted: place.formatted_address,
+            lat: place.geometry ? place.geometry.location.lat() : null,
+            lng: place.geometry ? place.geometry.location.lng() : null
         };
 
         document.getElementById("direccion").value = place.formatted_address;

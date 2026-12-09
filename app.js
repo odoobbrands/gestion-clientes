@@ -54,7 +54,9 @@ async function enviarDireccion() {
         const data = await res.json();
 
         if (data.status === "ok") {
-            msgBox.innerHTML = `✅ <strong>¡Dirección creada exitosamente!</strong><br>ID en Odoo: ${data.id}`;
+            msgBox.innerHTML = data.existente
+                ? `ℹ️ <strong>La dirección de servicio ya existía en Odoo</strong><br>${data.name || ""}<br>ID en Odoo: ${data.id}`
+                : `✅ <strong>¡Dirección de servicio creada exitosamente!</strong><br>ID en Odoo: ${data.id}`;
             msgBox.className = "msg success";
 
             // Limpiar formulario después de 3 segundos
