@@ -294,6 +294,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+// ==================== COMUNA ====================
+// Comunas de la Región Metropolitana, con el nombre que tienen en Odoo.
+const COMUNAS_RM = ["Alhué", "Buin", "Calera de Tango", "Cerrillos", "Cerro Navia", "Colina", "Conchalí",
+    "Curacaví", "El Bosque", "El Monte", "Estación Central", "Huechuraba", "Independencia", "Isla de Maipo",
+    "La Cisterna", "La Florida", "La Granja", "La Pintana", "La Reina", "Lampa", "Las Condes", "Lo Barnechea",
+    "Lo Espejo", "Lo Prado", "Macul", "Maipú", "María Pinto", "Melipilla", "Padre Hurtado", "Paine",
+    "Pedro Aguirre Cerda", "Peñaflor", "Peñalolén", "Pirque", "Providencia", "Pudahuel", "Puente Alto",
+    "Quilicura", "Quinta Normal", "Recoleta", "Renca", "San Bernardo", "San Joaquín", "San José de Maipo",
+    "San Miguel", "San Pedro", "San Ramón", "Talagante", "Tiltil", "Vitacura", "Ñuñoa"];
+
+// Google a veces informa "Santiago" (la ciudad) como comuna aunque la real venga en la localidad
+// (ej. Bustos 2440: comuna=Santiago, localidad=Providencia). Si la localidad es una comuna, se usa
+// esa; si no, es la comuna de Santiago, que en Odoo se llama "Santiago Centro".
+function resolverComuna(comuna, localidad) {
+    const norm = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    if (norm(comuna) !== "santiago") return comuna;
+    return COMUNAS_RM.find(c => norm(c) === norm(localidad)) || "Santiago Centro";
+}
+
 // ==================== GOOGLE PLACES - DIRECCIÓN SIMPLE ====================
 let autocomplete;
 let map;
@@ -323,7 +342,7 @@ function initAutocomplete() {
 
         const street = get("route");
         const number = get("street_number");
-        const comuna = get("administrative_area_level_3");
+        const comuna = resolverComuna(get("administrative_area_level_3"), get("locality"));
         const region = get("administrative_area_level_1");
         const postal = get("postal_code");
         const country = get("country");
@@ -410,7 +429,7 @@ function initAutocompleteContacto() {
 
         const street = get("route");
         const number = get("street_number");
-        const comuna = get("administrative_area_level_3");
+        const comuna = resolverComuna(get("administrative_area_level_3"), get("locality"));
         const region = get("administrative_area_level_1");
         const postal = get("postal_code");
         const country = get("country");
